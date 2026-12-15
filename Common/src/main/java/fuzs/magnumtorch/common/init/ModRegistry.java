@@ -6,16 +6,14 @@ import fuzs.magnumtorch.common.world.level.block.MagnumTorchBlock;
 import fuzs.magnumtorch.common.world.level.block.MagnumTorchType;
 import fuzs.puzzleslib.common.api.attachment.v4.DataAttachmentRegistry;
 import fuzs.puzzleslib.common.api.attachment.v4.DataAttachmentType;
-import fuzs.puzzleslib.common.api.init.v3.registry.RegistryManager;
-import fuzs.puzzleslib.common.api.init.v3.tags.TagFactory;
+import fuzs.puzzleslib.common.api.init.v4.registrar.RegistryManager;
 import net.minecraft.core.Holder;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -54,9 +52,6 @@ public class ModRegistry {
     public static final Holder.Reference<CreativeModeTab> CREATIVE_MODE_TAB = REGISTRIES.registerCreativeModeTab(
             DIAMOND_MAGNUM_TORCH_ITEM);
 
-    static final TagFactory TAGS = TagFactory.make(MagnumTorch.MOD_ID);
-    public static final TagKey<Block> MAGNUM_TORCHES_BLOCK_TAG = TAGS.registerBlockTag("magnum_torches");
-
     public static final DataAttachmentType<Level, TorchPositions> TORCH_POSITIONS_ATTACHMENT_TYPE = DataAttachmentRegistry.<TorchPositions>levelBuilder()
             .persistent(TorchPositions.CODEC)
             .build(MagnumTorch.id("torch_positions"));
@@ -71,7 +66,7 @@ public class ModRegistry {
                 .mapColor(MapColor.WOOD)
                 .instrument(NoteBlockInstrument.BASS)
                 .strength(2.5F, 3.5F)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
                 .lightLevel((BlockState blockState) -> {
                     return 10;
                 })
