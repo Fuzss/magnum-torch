@@ -14,8 +14,8 @@
 				"east": {"uv": [1, 0, 3, 16], "texture": "#texture"},
 				"south": {"uv": [1, 0, 3, 16], "texture": "#texture"},
 				"west": {"uv": [1, 0, 3, 16], "texture": "#texture"},
-				"up": {"uv": [1, 0, 3, 2], "texture": "#texture"},
-				"down": {"uv": [1, 14, 3, 16], "texture": "#texture"}
+				"up": {"uv": [1, 0, 3, 2], "texture": "#texture", "cullface": "up"},
+				"down": {"uv": [1, 14, 3, 16], "texture": "#texture", "cullface": "down"}
 			}
 		},
 		{
