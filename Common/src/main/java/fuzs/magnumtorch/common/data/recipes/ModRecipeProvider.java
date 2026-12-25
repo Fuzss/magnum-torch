@@ -1,6 +1,6 @@
 package fuzs.magnumtorch.common.data.recipes;
 
-import fuzs.magnumtorch.common.init.ModRegistry;
+import fuzs.magnumtorch.common.init.ModBlocks;
 import fuzs.puzzleslib.common.api.data.v3.recipes.AbstractRecipeProvider;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -19,9 +19,9 @@ public class ModRecipeProvider extends AbstractRecipeProvider {
 
     @Override
     public void buildRecipes() {
-        this.magnumTorch(ModRegistry.DIAMOND_MAGNUM_TORCH_BLOCK.value(), Items.DIAMOND);
-        this.magnumTorch(ModRegistry.EMERALD_MAGNUM_TORCH_BLOCK.value(), Items.EMERALD);
-        this.magnumTorch(ModRegistry.AMETHYST_MAGNUM_TORCH_BLOCK.value(), Items.AMETHYST_SHARD);
+        this.magnumTorch(ModBlocks.DIAMOND_MAGNUM_TORCH.value(), Items.DIAMOND);
+        this.magnumTorch(ModBlocks.EMERALD_MAGNUM_TORCH.value(), Items.EMERALD);
+        this.magnumTorch(ModBlocks.AMETHYST_MAGNUM_TORCH.value(), Items.AMETHYST_SHARD);
     }
 
     public final void magnumTorch(ItemLike resultItem, ItemLike ingredientItem) {

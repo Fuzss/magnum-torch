@@ -1,7 +1,7 @@
 package fuzs.magnumtorch.common.data.client;
 
 import fuzs.magnumtorch.common.MagnumTorch;
-import fuzs.magnumtorch.common.init.ModRegistry;
+import fuzs.magnumtorch.common.init.ModBlocks;
 import fuzs.puzzleslib.common.api.client.data.v3.models.AbstractModelProvider;
 import fuzs.puzzleslib.common.api.client.data.v3.models.ModelTemplateHelper;
 import fuzs.puzzleslib.common.api.data.v3.core.DataProviderContext;
@@ -25,9 +25,9 @@ public class ModModelProvider extends AbstractModelProvider {
 
     @Override
     public void addBlockModels(BlockModelGenerators builder) {
-        this.createMagnumTorch(ModRegistry.DIAMOND_MAGNUM_TORCH_BLOCK.value(), builder);
-        this.createMagnumTorch(ModRegistry.EMERALD_MAGNUM_TORCH_BLOCK.value(), builder);
-        this.createMagnumTorch(ModRegistry.AMETHYST_MAGNUM_TORCH_BLOCK.value(), builder);
+        this.createMagnumTorch(ModBlocks.DIAMOND_MAGNUM_TORCH.value(), builder);
+        this.createMagnumTorch(ModBlocks.EMERALD_MAGNUM_TORCH.value(), builder);
+        this.createMagnumTorch(ModBlocks.AMETHYST_MAGNUM_TORCH.value(), builder);
     }
 
     public final void createMagnumTorch(Block block, BlockModelGenerators builder) {

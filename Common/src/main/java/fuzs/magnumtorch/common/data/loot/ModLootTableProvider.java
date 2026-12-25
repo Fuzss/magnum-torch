@@ -1,6 +1,6 @@
 package fuzs.magnumtorch.common.data.loot;
 
-import fuzs.magnumtorch.common.init.ModRegistry;
+import fuzs.magnumtorch.common.init.ModBlocks;
 import fuzs.puzzleslib.common.api.data.v3.loot.AbstractBlockLootSubProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
 
@@ -12,8 +12,8 @@ public class ModLootTableProvider extends AbstractBlockLootSubProvider {
 
     @Override
     public void generate() {
-        this.dropSelf(ModRegistry.DIAMOND_MAGNUM_TORCH_BLOCK.value());
-        this.dropSelf(ModRegistry.EMERALD_MAGNUM_TORCH_BLOCK.value());
-        this.dropSelf(ModRegistry.AMETHYST_MAGNUM_TORCH_BLOCK.value());
+        this.dropSelf(ModBlocks.DIAMOND_MAGNUM_TORCH.value());
+        this.dropSelf(ModBlocks.EMERALD_MAGNUM_TORCH.value());
+        this.dropSelf(ModBlocks.AMETHYST_MAGNUM_TORCH.value());
     }
 }
