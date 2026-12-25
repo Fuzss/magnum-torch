@@ -1,4 +1,4 @@
-package fuzs.magnumtorch.common.data;
+package fuzs.magnumtorch.common.data.recipes;
 
 import fuzs.magnumtorch.common.init.ModRegistry;
 import fuzs.puzzleslib.common.api.data.v3.recipes.AbstractRecipeProvider;

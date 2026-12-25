@@ -17,10 +17,11 @@ public class ModBlockTagsProvider extends AbstractTagsProvider<Block> {
 
     @Override
     public void addTags(HolderLookup.Provider provider) {
-        this.tag(ModTags.Blocks.MAGNUM_TORCHES_BLOCK_TAG)
+        this.tag(ModTags.Blocks.MAGNUM_TORCHES)
                 .add(ModRegistry.DIAMOND_MAGNUM_TORCH_BLOCK,
                         ModRegistry.EMERALD_MAGNUM_TORCH_BLOCK,
                         ModRegistry.AMETHYST_MAGNUM_TORCH_BLOCK);
-        this.tag(BlockTags.MINEABLE_WITH_AXE).addTag(ModTags.Blocks.MAGNUM_TORCHES_BLOCK_TAG);
+        this.tag(BlockTags.MINEABLE_WITH_AXE).addTag(ModTags.Blocks.MAGNUM_TORCHES);
+        this.tag(BlockTags.WALL_POST_OVERRIDE).addTag(ModTags.Blocks.MAGNUM_TORCHES);
     }
 }

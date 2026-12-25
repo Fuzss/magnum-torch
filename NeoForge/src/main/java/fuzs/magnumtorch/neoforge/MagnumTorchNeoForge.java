@@ -3,7 +3,7 @@ package fuzs.magnumtorch.neoforge;
 import fuzs.magnumtorch.common.MagnumTorch;
 import fuzs.magnumtorch.common.data.tags.ModBlockTagsProvider;
 import fuzs.magnumtorch.common.data.loot.ModLootTableProvider;
-import fuzs.magnumtorch.common.data.ModRecipeProvider;
+import fuzs.magnumtorch.common.data.recipes.ModRecipeProvider;
 import fuzs.puzzleslib.common.api.core.v1.ModConstructor;
 import fuzs.puzzleslib.neoforge.api.data.v3.core.DataProviderBuilder;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;

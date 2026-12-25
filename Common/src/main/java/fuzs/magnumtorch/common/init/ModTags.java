@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.Block;
 
 public class ModTags {
     public static class Blocks {
-        public static final TagKey<Block> MAGNUM_TORCHES_BLOCK_TAG = register("magnum_torches");
+        public static final TagKey<Block> MAGNUM_TORCHES = register("magnum_torches");
 
         private static TagKey<Block> register(String name) {
             return TagKey.create(Registries.BLOCK, MagnumTorch.id(name));

@@ -14,11 +14,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 public class ModModelProvider extends AbstractModelProvider {
-    public static final ModelTemplate MAGNUM_TORCH = ModelTemplateHelper.createBlockModelTemplate(MagnumTorch.id(
-            "template_magnum_torch"), TextureSlot.SIDE);
-    public static final TexturedModel.Provider MAGNUM_TORCH_SIDE = TexturedModel.createDefault((Block block) -> TextureMapping.singleSlot(
-            TextureSlot.SIDE,
-            TextureMapping.getBlockTexture(block, "_side")), MAGNUM_TORCH);
+    public static final ModelTemplate MAGNUM_TORCH_TEMPLATE = ModelTemplateHelper.createBlockModelTemplate(MagnumTorch.id(
+            "template_magnum_torch"), TextureSlot.TEXTURE);
+    public static final TexturedModel.Provider MAGNUM_TORCH_PROVIDER = TexturedModel.createDefault(TextureMapping::defaultTexture,
+            MAGNUM_TORCH_TEMPLATE);
 
     public ModModelProvider(DataProviderContext context) {
         super(context);
@@ -32,8 +31,9 @@ public class ModModelProvider extends AbstractModelProvider {
     }
 
     public final void createMagnumTorch(Block block, BlockModelGenerators builder) {
-        Identifier identifier = MAGNUM_TORCH_SIDE.create(block, builder.modelOutput);
+        Identifier modelId = MAGNUM_TORCH_PROVIDER.create(block, builder.modelOutput);
         builder.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block,
-                BlockModelGenerators.plainVariant(identifier)));
+                BlockModelGenerators.plainVariant(modelId)));
+        builder.registerSimpleFlatItemModel(block.asItem());
     }
 }
