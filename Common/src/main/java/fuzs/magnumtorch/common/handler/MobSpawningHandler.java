@@ -86,10 +86,10 @@ public class MobSpawningHandler {
     private static void preventSpawning(ServerLevel serverLevel, BlockPos blockPos, EntitySpawnReason entitySpawnReason, Predicate<MagnumTorchType> spawnBlocker) {
         TorchPositions torchPositions = ModRegistry.TORCH_POSITIONS_ATTACHMENT_TYPE.getOrDefault(serverLevel,
                 TorchPositions.EMPTY);
-        Collection<? extends TypedBlockArea> torchesInSection = torchPositions.getTorchesInSection(blockPos);
-        if (!torchesInSection.isEmpty()) {
+        Collection<? extends TypedBlockArea> torchesInColumn = torchPositions.getTorchesInChunkColumn(blockPos);
+        if (!torchesInColumn.isEmpty()) {
             Set<MagnumTorchType> handledTypes = EnumSet.noneOf(MagnumTorchType.class);
-            for (TypedBlockArea typedBlockArea : torchesInSection) {
+            for (TypedBlockArea typedBlockArea : torchesInColumn) {
                 MagnumTorchType type = typedBlockArea.type();
                 if (!handledTypes.contains(type) && typedBlockArea.blockArea().isPositionInside(blockPos)) {
                     if (type.getConfig().blockedSpawnReasons.contains(entitySpawnReason) && spawnBlocker.test(type)) {

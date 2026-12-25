@@ -9,8 +9,8 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.*;
@@ -25,65 +25,62 @@ public final class TorchPositions {
             });
 
     private final Map<BlockPos, TypedBlockArea> torchPositions;
-    private final Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions;
+    private final Long2ObjectMap<Map<BlockPos, TypedBlockArea>> columnPositions;
 
     private TorchPositions() {
         this.torchPositions = Collections.emptyMap();
-        this.sectionPositions = Long2ObjectMaps.emptyMap();
+        this.columnPositions = Long2ObjectMaps.emptyMap();
     }
 
     private TorchPositions(List<TypedBlockArea> torchPositions) {
         this(torchPositions.stream().collect(Collectors.toMap(TypedBlockArea::position, Function.identity())),
-                createSectionPositions(torchPositions));
+                createColumnPositions(torchPositions));
     }
 
-    private TorchPositions(Map<BlockPos, TypedBlockArea> torchPositions, Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions) {
+    private TorchPositions(Map<BlockPos, TypedBlockArea> torchPositions, Long2ObjectMap<Map<BlockPos, TypedBlockArea>> columnPositions) {
         this.torchPositions = torchPositions;
-        this.sectionPositions = sectionPositions;
+        this.columnPositions = columnPositions;
     }
 
-    private static Long2ObjectMap<Map<BlockPos, TypedBlockArea>> createSectionPositions(List<TypedBlockArea> torchPositions) {
-        Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions = new Long2ObjectOpenHashMap<>();
+    private static Long2ObjectMap<Map<BlockPos, TypedBlockArea>> createColumnPositions(List<TypedBlockArea> torchPositions) {
+        Long2ObjectMap<Map<BlockPos, TypedBlockArea>> columnPositions = new Long2ObjectOpenHashMap<>();
         for (TypedBlockArea torchPosition : torchPositions) {
-            addAllSections(torchPosition, sectionPositions);
+            addAllColumns(torchPosition, columnPositions);
         }
 
-        return sectionPositions;
+        return columnPositions;
     }
 
-    private static void addAllSections(TypedBlockArea torchPosition, Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions) {
-        torchPosition.blockArea().getAllSections((SectionPos sectionPos) -> {
-            long sectionPosLong = sectionPos.asLong();
-            Map<BlockPos, TypedBlockArea> positions = sectionPositions.get(sectionPosLong);
+    private static void addAllColumns(TypedBlockArea torchPosition, Long2ObjectMap<Map<BlockPos, TypedBlockArea>> columnPositions) {
+        torchPosition.blockArea().getAllChunkColumns((long columnPos) -> {
+            Map<BlockPos, TypedBlockArea> positions = columnPositions.get(columnPos);
             ImmutableMap.Builder<BlockPos, TypedBlockArea> builder = ImmutableMap.builderWithExpectedSize(
                     positions != null ? positions.size() + 1 : 1);
             if (positions != null) {
                 builder.putAll(positions);
             }
-
-            sectionPositions.put(sectionPosLong,
+            columnPositions.put(columnPos,
                     builder.put(torchPosition.position(), torchPosition).buildKeepingLast());
         });
     }
 
-    private static void removeAllSections(TypedBlockArea torchPosition, Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions) {
-        torchPosition.blockArea().getAllSections((SectionPos sectionPos) -> {
-            long sectionPosLong = sectionPos.asLong();
-            Map<BlockPos, TypedBlockArea> positions = sectionPositions.get(sectionPosLong);
+    private static void removeAllColumns(TypedBlockArea torchPosition, Long2ObjectMap<Map<BlockPos, TypedBlockArea>> columnPositions) {
+        torchPosition.blockArea().getAllChunkColumns((long columnPos) -> {
+            Map<BlockPos, TypedBlockArea> positions = columnPositions.get(columnPos);
             if (positions != null && torchPosition.equals(positions.get(torchPosition.position()))) {
                 if (positions.size() == 1) {
-                    sectionPositions.remove(sectionPosLong);
+                    columnPositions.remove(columnPos);
                 } else {
                     Map<BlockPos, TypedBlockArea> updatedPositions = new LinkedHashMap<>(positions);
                     updatedPositions.remove(torchPosition.position());
-                    sectionPositions.put(sectionPosLong, ImmutableMap.copyOf(updatedPositions));
+                    columnPositions.put(columnPos, ImmutableMap.copyOf(updatedPositions));
                 }
             }
         });
     }
 
-    public Collection<? extends TypedBlockArea> getTorchesInSection(BlockPos blockPos) {
-        return this.sectionPositions.getOrDefault(SectionPos.asLong(blockPos), Collections.emptyMap()).values();
+    public Collection<? extends TypedBlockArea> getTorchesInChunkColumn(BlockPos blockPos) {
+        return this.columnPositions.getOrDefault(ChunkPos.pack(blockPos), Collections.emptyMap()).values();
     }
 
     public TorchPositions add(BlockPos blockPos, MagnumTorchType type) {
@@ -94,9 +91,9 @@ public final class TorchPositions {
                     .putAll(this.torchPositions)
                     .put(blockPos, torchPosition)
                     .buildKeepingLast();
-            Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions = new Long2ObjectOpenHashMap<>(this.sectionPositions);
-            addAllSections(torchPosition, sectionPositions);
-            return new TorchPositions(torchPositions, sectionPositions);
+            Long2ObjectMap<Map<BlockPos, TypedBlockArea>> columnPositions = new Long2ObjectOpenHashMap<>(this.columnPositions);
+            addAllColumns(torchPosition, columnPositions);
+            return new TorchPositions(torchPositions, columnPositions);
         } else {
             return this;
         }
@@ -111,9 +108,9 @@ public final class TorchPositions {
                         return !entry.getKey().equals(blockPos);
                     })
                     .collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, Map.Entry::getValue));
-            Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions = new Long2ObjectOpenHashMap<>(this.sectionPositions);
-            removeAllSections(oldType, sectionPositions);
-            return new TorchPositions(torchPositions, sectionPositions);
+            Long2ObjectMap<Map<BlockPos, TypedBlockArea>> columnPositions = new Long2ObjectOpenHashMap<>(this.columnPositions);
+            removeAllColumns(oldType, columnPositions);
+            return new TorchPositions(torchPositions, columnPositions);
         } else {
             return this;
         }

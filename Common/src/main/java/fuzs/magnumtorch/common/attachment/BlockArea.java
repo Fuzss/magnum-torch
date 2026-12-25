@@ -7,8 +7,9 @@ import fuzs.magnumtorch.common.world.level.block.MagnumTorchType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.ChunkPos;
 
-import java.util.function.Consumer;
+import java.util.function.LongConsumer;
 
 public record BlockArea(BlockPos position, int horizontalRange, int verticalRange, ShapeType shape) {
     public static final MapCodec<BlockArea> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(BlockPos.CODEC.fieldOf(
@@ -28,41 +29,40 @@ public record BlockArea(BlockPos position, int horizontalRange, int verticalRang
         return this.shape().isPositionInside(this.position(), blockPos, this.horizontalRange(), this.verticalRange());
     }
 
-    public void getAllSections(Consumer<SectionPos> sectionConsumer) {
-        getAllSections(this.position(), this.horizontalRange(), this.verticalRange(), this.shape(), sectionConsumer);
+    public void getAllChunkColumns(LongConsumer columnConsumer) {
+        getAllChunkColumns(this.position(), this.horizontalRange(), this.verticalRange(), this.shape(), columnConsumer);
     }
 
-    public static void getAllSections(BlockPos blockPos, int horizontalRange, int verticalRange, ShapeType shapeType, Consumer<SectionPos> sectionPosConsumer) {
-        SectionPos minSection = SectionPos.of(blockPos.offset(-horizontalRange, -verticalRange, -horizontalRange));
-        SectionPos maxSection = SectionPos.of(blockPos.offset(horizontalRange, verticalRange, horizontalRange));
-        for (int sectionX = minSection.x(); sectionX <= maxSection.x(); sectionX++) {
-            int posX = getClosestCoordinate(blockPos.getX(), sectionX);
-            for (int sectionY = minSection.y(); sectionY <= maxSection.y(); sectionY++) {
-                int posY = getClosestCoordinate(blockPos.getY(), sectionY);
-                for (int sectionZ = minSection.z(); sectionZ <= maxSection.z(); sectionZ++) {
-                    int posZ = getClosestCoordinate(blockPos.getZ(), sectionZ);
-                    if (shapeType.isPositionInside(blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ(),
-                            posX,
-                            posY,
-                            posZ,
-                            horizontalRange,
-                            verticalRange)) {
-                        sectionPosConsumer.accept(SectionPos.of(sectionX, sectionY, sectionZ));
-                    }
+    public static void getAllChunkColumns(BlockPos blockPos, int horizontalRange, int verticalRange, ShapeType shapeType, LongConsumer columnConsumer) {
+        int minColumnX = SectionPos.blockToSectionCoord(blockPos.getX() - horizontalRange);
+        int maxColumnX = SectionPos.blockToSectionCoord(blockPos.getX() + horizontalRange);
+        int minColumnZ = SectionPos.blockToSectionCoord(blockPos.getZ() - horizontalRange);
+        int maxColumnZ = SectionPos.blockToSectionCoord(blockPos.getZ() + horizontalRange);
+        for (int columnX = minColumnX; columnX <= maxColumnX; columnX++) {
+            int posX = getClosestCoordinate(blockPos.getX(), columnX);
+            for (int columnZ = minColumnZ; columnZ <= maxColumnZ; columnZ++) {
+                int posZ = getClosestCoordinate(blockPos.getZ(), columnZ);
+                if (shapeType.isPositionInside(blockPos.getX(),
+                        blockPos.getY(),
+                        blockPos.getZ(),
+                        posX,
+                        blockPos.getY(),
+                        posZ,
+                        horizontalRange,
+                        verticalRange)) {
+                    columnConsumer.accept(ChunkPos.pack(columnX, columnZ));
                 }
             }
         }
     }
 
-    private static int getClosestCoordinate(int blockCoordinate, int sectionCoordinate) {
-        int min = SectionPos.sectionToBlockCoord(sectionCoordinate);
+    private static int getClosestCoordinate(int blockCoordinate, int columnCoordinate) {
+        int min = SectionPos.sectionToBlockCoord(columnCoordinate);
         if (blockCoordinate < min) {
             return min;
         }
 
-        int max = SectionPos.sectionToBlockCoord(sectionCoordinate, 15);
+        int max = SectionPos.sectionToBlockCoord(columnCoordinate, 15);
         if (blockCoordinate > max) {
             return max;
         }
