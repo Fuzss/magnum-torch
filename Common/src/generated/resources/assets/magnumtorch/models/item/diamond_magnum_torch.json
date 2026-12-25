@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "magnumtorch:item/diamond_magnum_torch"
+  }
+}

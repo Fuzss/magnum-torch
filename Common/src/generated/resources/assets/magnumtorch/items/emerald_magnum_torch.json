@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "magnumtorch:block/emerald_magnum_torch"
+    "model": "magnumtorch:item/emerald_magnum_torch"
   }
 }

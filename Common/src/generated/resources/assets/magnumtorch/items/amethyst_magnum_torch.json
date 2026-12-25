@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "magnumtorch:block/amethyst_magnum_torch"
+    "model": "magnumtorch:item/amethyst_magnum_torch"
   }
 }
