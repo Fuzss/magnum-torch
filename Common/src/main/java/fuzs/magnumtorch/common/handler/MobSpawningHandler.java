@@ -7,7 +7,6 @@ import fuzs.magnumtorch.common.config.ServerConfig;
 import fuzs.magnumtorch.common.init.ModRegistry;
 import fuzs.magnumtorch.common.world.level.block.MagnumTorchType;
 import fuzs.puzzleslib.common.api.event.v1.core.EventResult;
-import fuzs.puzzleslib.common.api.util.v1.EntityHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.random.Weighted;
@@ -28,17 +27,16 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 public class MobSpawningHandler {
-
-    public static EventResult onEntityJoin(Entity entity, ServerLevel serverLevel, boolean isLoadedFromDisk, @Nullable EntitySpawnReason entitySpawnReason) {
+    public static EventResult onEntityJoin(Entity entity, ServerLevel serverLevel, boolean isLoadedFromDisk, @Nullable EntitySpawnReason spawnReason) {
         if (isLoadedFromDisk || !(entity instanceof Mob mob) || !MagnumTorch.CONFIG.getHolder(ServerConfig.class)
                 .isAvailable()) {
             return EventResult.PASS;
         }
 
-        // natural spawning is handled elsewhere
-        if (entitySpawnReason != null && entitySpawnReason != EntitySpawnReason.NATURAL) {
+        // Natural spawning is handled elsewhere via a dedicated event.
+        if (spawnReason != null && spawnReason != EntitySpawnReason.NATURAL) {
             MutableBoolean preventSpawning = new MutableBoolean();
-            preventSpawning(serverLevel, entity.blockPosition(), entitySpawnReason, (MagnumTorchType type) -> {
+            preventSpawning(serverLevel, entity.blockPosition(), spawnReason, (MagnumTorchType type) -> {
                 if (type.getConfig().preventSpawning(entity.getType())) {
                     preventSpawning.setTrue();
                     return true;
@@ -83,22 +81,42 @@ public class MobSpawningHandler {
         });
     }
 
-    private static void preventSpawning(ServerLevel serverLevel, BlockPos blockPos, EntitySpawnReason entitySpawnReason, Predicate<MagnumTorchType> spawnBlocker) {
+    private static void preventSpawning(ServerLevel serverLevel, BlockPos blockPos, EntitySpawnReason spawnReason, Predicate<MagnumTorchType> spawnBlocker) {
         TorchPositions torchPositions = ModRegistry.TORCH_POSITIONS_ATTACHMENT_TYPE.getOrDefault(serverLevel,
                 TorchPositions.EMPTY);
-        Collection<? extends TypedBlockArea> torchesInColumn = torchPositions.getTorchesInChunkColumn(blockPos);
-        if (!torchesInColumn.isEmpty()) {
-            Set<MagnumTorchType> handledTypes = EnumSet.noneOf(MagnumTorchType.class);
-            for (TypedBlockArea typedBlockArea : torchesInColumn) {
-                MagnumTorchType type = typedBlockArea.type();
-                if (!handledTypes.contains(type) && typedBlockArea.blockArea().isPositionInside(blockPos)) {
-                    if (type.getConfig().blockedSpawnReasons.contains(entitySpawnReason) && spawnBlocker.test(type)) {
-                        break;
-                    } else {
-                        handledTypes.add(type);
-                    }
-                }
+        Set<MagnumTorchType> blockingTypes = getBlockingTypes(torchPositions, blockPos, spawnReason);
+        for (MagnumTorchType type : blockingTypes) {
+            if (spawnBlocker.test(type)) {
+                break;
             }
         }
+    }
+
+    private static Set<MagnumTorchType> getBlockingTypes(TorchPositions torchPositions, BlockPos blockPos, EntitySpawnReason spawnReason) {
+        Collection<? extends TypedBlockArea> torchesInColumn = torchPositions.getTorchesInChunkColumn(blockPos);
+        if (torchesInColumn.isEmpty()) {
+            return Set.of();
+        }
+
+        Set<MagnumTorchType> handledTypes = EnumSet.noneOf(MagnumTorchType.class);
+        Set<MagnumTorchType> blockingTypes = EnumSet.noneOf(MagnumTorchType.class);
+        for (TypedBlockArea typedBlockArea : torchesInColumn) {
+            MagnumTorchType type = typedBlockArea.type();
+            if (handledTypes.contains(type)) {
+                continue;
+            }
+
+            if (!type.getConfig().blockedSpawnReasons.contains(spawnReason)) {
+                handledTypes.add(type);
+                continue;
+            }
+
+            if (typedBlockArea.blockArea().isPositionInside(blockPos)) {
+                handledTypes.add(type);
+                blockingTypes.add(type);
+            }
+        }
+
+        return blockingTypes;
     }
 }

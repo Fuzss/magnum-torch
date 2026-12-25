@@ -31,7 +31,7 @@ public enum MagnumTorchType implements StringRepresentable {
 
     public static final StringRepresentable.EnumCodec<MagnumTorchType> CODEC = StringRepresentable.fromEnum(
             MagnumTorchType::values);
-    public static final StreamCodec<ByteBuf, MagnumTorchType> STREAM_CODEC = ExtraStreamCodecs.fromEnum(MagnumTorchType.class);
+    public static final StreamCodec<ByteBuf, MagnumTorchType> STREAM_CODEC = ExtraStreamCodecs.fromEnum(MagnumTorchType::values);
 
     public abstract ServerConfig.MagnumTorchConfig getConfig();
 
