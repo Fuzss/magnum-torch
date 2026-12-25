@@ -53,19 +53,30 @@ public final class TorchPositions {
 
     private static void addAllSections(TypedBlockArea torchPosition, Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions) {
         torchPosition.blockArea().getAllSections((SectionPos sectionPos) -> {
-            Map<BlockPos, TypedBlockArea> positions = sectionPositions.computeIfAbsent(sectionPos.asLong(),
-                    (long sectionPosX) -> new LinkedHashMap<>());
-            positions.put(torchPosition.position(), torchPosition);
+            long sectionPosLong = sectionPos.asLong();
+            Map<BlockPos, TypedBlockArea> positions = sectionPositions.get(sectionPosLong);
+            ImmutableMap.Builder<BlockPos, TypedBlockArea> builder = ImmutableMap.builderWithExpectedSize(
+                    positions != null ? positions.size() + 1 : 1);
+            if (positions != null) {
+                builder.putAll(positions);
+            }
+
+            sectionPositions.put(sectionPosLong,
+                    builder.put(torchPosition.position(), torchPosition).buildKeepingLast());
         });
     }
 
     private static void removeAllSections(TypedBlockArea torchPosition, Long2ObjectMap<Map<BlockPos, TypedBlockArea>> sectionPositions) {
         torchPosition.blockArea().getAllSections((SectionPos sectionPos) -> {
-            Map<BlockPos, TypedBlockArea> positions = sectionPositions.get(sectionPos.asLong());
-            if (positions != null) {
-                positions.remove(torchPosition.position(), torchPosition);
-                if (positions.isEmpty()) {
-                    sectionPositions.remove(sectionPos.asLong(), positions);
+            long sectionPosLong = sectionPos.asLong();
+            Map<BlockPos, TypedBlockArea> positions = sectionPositions.get(sectionPosLong);
+            if (positions != null && torchPosition.equals(positions.get(torchPosition.position()))) {
+                if (positions.size() == 1) {
+                    sectionPositions.remove(sectionPosLong);
+                } else {
+                    Map<BlockPos, TypedBlockArea> updatedPositions = new LinkedHashMap<>(positions);
+                    updatedPositions.remove(torchPosition.position());
+                    sectionPositions.put(sectionPosLong, ImmutableMap.copyOf(updatedPositions));
                 }
             }
         });

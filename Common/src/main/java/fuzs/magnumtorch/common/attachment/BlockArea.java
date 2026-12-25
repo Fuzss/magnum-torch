@@ -1,6 +1,5 @@
 package fuzs.magnumtorch.common.attachment;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fuzs.magnumtorch.common.config.ShapeType;
@@ -9,13 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.ExtraCodecs;
 
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public record BlockArea(BlockPos position, int horizontalRange, int verticalRange, ShapeType shape) {
-    private static final Map<BlockArea, List<SectionPos>> BLOCK_AREA_SECTIONS = new ConcurrentHashMap<>();
     public static final MapCodec<BlockArea> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(BlockPos.CODEC.fieldOf(
                     "position").forGetter(BlockArea::position),
             ExtraCodecs.POSITIVE_INT.fieldOf("horizontal_range").forGetter(BlockArea::horizontalRange),
@@ -34,19 +29,7 @@ public record BlockArea(BlockPos position, int horizontalRange, int verticalRang
     }
 
     public void getAllSections(Consumer<SectionPos> sectionConsumer) {
-        BLOCK_AREA_SECTIONS.computeIfAbsent(this.asKey(), (BlockArea blockArea) -> {
-            ImmutableList.Builder<SectionPos> builder = ImmutableList.builder();
-            getAllSections(this.position(), this.horizontalRange(), this.verticalRange(), this.shape(), builder::add);
-            return builder.build();
-        }).forEach(sectionConsumer);
-    }
-
-    private BlockArea asKey() {
-        // we only allow for chunk intervals as range in the config, which allows us to simplify the position here to the section positions
-        return new BlockArea(SectionPos.of(this.position()).origin(),
-                this.horizontalRange(),
-                this.verticalRange(),
-                this.shape());
+        getAllSections(this.position(), this.horizontalRange(), this.verticalRange(), this.shape(), sectionConsumer);
     }
 
     public static void getAllSections(BlockPos blockPos, int horizontalRange, int verticalRange, ShapeType shapeType, Consumer<SectionPos> sectionPosConsumer) {
