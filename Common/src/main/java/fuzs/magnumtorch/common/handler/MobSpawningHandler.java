@@ -10,21 +10,16 @@ import fuzs.puzzleslib.common.api.event.v1.core.EventResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.random.Weighted;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 
 public class MobSpawningHandler {
     public static EventResult onEntityJoin(Entity entity, ServerLevel serverLevel, boolean isLoadedFromDisk, @Nullable EntitySpawnReason spawnReason) {
@@ -35,16 +30,8 @@ public class MobSpawningHandler {
 
         // Natural spawning is handled elsewhere via a dedicated event.
         if (spawnReason != null && spawnReason != EntitySpawnReason.NATURAL) {
-            MutableBoolean preventSpawning = new MutableBoolean();
-            preventSpawning(serverLevel, entity.blockPosition(), spawnReason, (MagnumTorchType type) -> {
-                if (type.getConfig().preventSpawning(entity.getType())) {
-                    preventSpawning.setTrue();
-                    return true;
-                } else {
-                    return false;
-                }
-            });
-            if (preventSpawning.isTrue()) {
+            Set<MagnumTorchType> blockingTypes = getBlockingTypes(serverLevel, entity.blockPosition(), spawnReason);
+            if (isBlockedByTypes(entity.getType(), blockingTypes)) {
                 discardAllPassengers(serverLevel, entity);
                 return EventResult.INTERRUPT;
             }
@@ -73,33 +60,38 @@ public class MobSpawningHandler {
             return;
         }
 
-        preventSpawning(serverLevel, blockPos, EntitySpawnReason.NATURAL, (MagnumTorchType type) -> {
-            mobs.removeIf((Weighted<MobSpawnSettings.SpawnerData> spawnerData) -> {
-                return type.getConfig().preventSpawning(spawnerData.value().type());
-            });
-            return false;
-        });
-    }
+        Set<MagnumTorchType> blockingTypes = getBlockingTypes(serverLevel, blockPos, EntitySpawnReason.NATURAL);
+        if (blockingTypes.isEmpty()) {
+            return;
+        }
 
-    private static void preventSpawning(ServerLevel serverLevel, BlockPos blockPos, EntitySpawnReason spawnReason, Predicate<MagnumTorchType> spawnBlocker) {
-        TorchPositions torchPositions = ModRegistry.TORCH_POSITIONS_ATTACHMENT_TYPE.getOrDefault(serverLevel,
-                TorchPositions.EMPTY);
-        Set<MagnumTorchType> blockingTypes = getBlockingTypes(torchPositions, blockPos, spawnReason);
-        for (MagnumTorchType type : blockingTypes) {
-            if (spawnBlocker.test(type)) {
-                break;
+        for (int i = mobs.size() - 1; i >= 0; i--) {
+            if (isBlockedByTypes(mobs.get(i).value().type(), blockingTypes)) {
+                mobs.remove(i);
             }
         }
     }
 
-    private static Set<MagnumTorchType> getBlockingTypes(TorchPositions torchPositions, BlockPos blockPos, EntitySpawnReason spawnReason) {
+    private static boolean isBlockedByTypes(EntityType<?> entityType, Set<MagnumTorchType> blockingTypes) {
+        for (MagnumTorchType type : blockingTypes) {
+            if (type.getConfig().preventSpawning(entityType)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static Set<MagnumTorchType> getBlockingTypes(ServerLevel serverLevel, BlockPos blockPos, EntitySpawnReason spawnReason) {
+        Set<MagnumTorchType> blockingTypes = EnumSet.noneOf(MagnumTorchType.class);
+        TorchPositions torchPositions = ModRegistry.TORCH_POSITIONS_ATTACHMENT_TYPE.getOrDefault(serverLevel,
+                TorchPositions.EMPTY);
         Collection<? extends TypedBlockArea> torchesInColumn = torchPositions.getTorchesInChunkColumn(blockPos);
         if (torchesInColumn.isEmpty()) {
-            return Set.of();
+            return blockingTypes;
         }
 
         Set<MagnumTorchType> handledTypes = EnumSet.noneOf(MagnumTorchType.class);
-        Set<MagnumTorchType> blockingTypes = EnumSet.noneOf(MagnumTorchType.class);
         for (TypedBlockArea typedBlockArea : torchesInColumn) {
             MagnumTorchType type = typedBlockArea.type();
             if (handledTypes.contains(type)) {
