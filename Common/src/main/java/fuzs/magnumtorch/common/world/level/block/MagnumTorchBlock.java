@@ -73,6 +73,10 @@ public class MagnumTorchBlock extends BaseTorchBlock implements SimpleWaterlogge
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (state.getValue(WATERLOGGED)) {
+            return;
+        }
+
         double x = (double) pos.getX() + 0.5;
         double y = (double) pos.getY() + 1.125;
         double z = (double) pos.getZ() + 0.5;
